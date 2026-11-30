@@ -25,5 +25,16 @@ class TestElectronElectron(unittest.TestCase):
 
         self.assertTrue(np.allclose(elel.data, elel2.data))
 
+    def test_io(self, Wmat='test_elel.Wmat'):
+        """Test reading and writing of electron-electron interaction."""
+
+        el, ph, elph, elel = elphmod.models.graphene.create()
+        elel.to_Wmat(Wmat)
+
+        elel2 = elphmod.elel.Model(Wmat=Wmat, a=ph.a)
+        elel2.standardize()
+
+        self.assertTrue(np.allclose(elel.data, elel2.data))
+
 if __name__ == '__main__':
     unittest.main()

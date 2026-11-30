@@ -5,6 +5,7 @@
 
 import copy
 import elphmod.models.graphene
+import elphmod.models.tas2
 import numpy as np
 import unittest
 
@@ -103,6 +104,18 @@ class TestPhonon(unittest.TestCase):
             data.append(phrenorm.data)
 
         self.assertTrue(np.allclose(data[0], data[1]))
+
+    def test_io(self, flfrc='test_ph.ifc'):
+        """Test reading and writing of mass-spring model."""
+
+        for divide_mass in False, True:
+            el, ph, elph = elphmod.models.tas2.create(divide_mass=divide_mass)
+            ph.to_flfrc(flfrc, order=sorted(set(ph.atom_order)))
+
+            ph2 = elphmod.ph.Model(flfrc, divide_mass=divide_mass)
+            ph2.standardize()
+
+            self.assertTrue(np.allclose(ph.data, ph2.data))
 
 if __name__ == '__main__':
     unittest.main()

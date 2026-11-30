@@ -60,5 +60,17 @@ class TestElectron(unittest.TestCase):
 
             self.assertTrue(np.allclose(el.data, el2.data))
 
+    def test_io(self, seedname='test_el'):
+        """Test reading and writing of tight-binding model."""
+
+        for rydberg in False, True:
+            el, ph, elph, elel = elphmod.models.graphene.create(rydberg=rydberg)
+            el.to_hrdat(seedname)
+
+            el2 = elphmod.el.Model(seedname, rydberg=rydberg)
+            el2.standardize()
+
+            self.assertTrue(np.allclose(el.data, el2.data))
+
 if __name__ == '__main__':
     unittest.main()

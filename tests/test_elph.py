@@ -29,5 +29,17 @@ class TestElectronPhonon(unittest.TestCase):
 
             self.assertTrue(np.allclose(elph.data, elph2.data))
 
+    def test_io(self, prefix='test_elph'):
+        """Test reading and writing of electron-phonon coupling."""
+
+        el, ph, elph, elel = elphmod.models.graphene.create()
+        elph.to_epmatwp(prefix)
+
+        elph2 = elphmod.elph.Model(prefix + '.epmatwp', prefix + '.wigner',
+            el, ph)
+        elph2.standardize()
+
+        self.assertTrue(np.allclose(elph.data, elph2.data))
+
 if __name__ == '__main__':
     unittest.main()
