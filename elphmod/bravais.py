@@ -2700,26 +2700,6 @@ def read_epw(filename):
             if key in struct and not isinstance(struct[key], list):
                 struct[key] = [struct[key]]
 
-        #with open(filename) as lines:
-        #    for line in lines:
-        #        if '/' in line:
-        #             print(next(lines))
-        #             if next(lines) == None:
-        #                 continue
-        #             words = next(lines).split()
-        #             print(words)
-
-        #             struct['nq'] = int(words[0])
-        #             struct['q_coords_type'] = words[1]
-
-        #             struct['q'] = np.empty((struct['nq'], 3))
-
-        #             for n in range(struct['nq']):
-        #                 words = next(lines).split()
-
-        #                 for x in range(3):
-        #                     struct['q'][n, x] = float(words[x])
-
     struct = comm.bcast(struct)
 
     return struct
@@ -2817,12 +2797,7 @@ def write_epw(epw, struct):
             if key in struct:
                 data.write('%s = %r\n' % (key, struct[key]))
 
-        data.write('/')
-        data.write('\n')
-
-        #data.write('%d %s\n' % (struct['nq'], struct['q_coords_type']))
-        #for (qx, qy, qz) in struct['q']:
-        #    data.write('%12.9f %12.9f %12.9f\n' % (qx, qy, qz))
+        data.write('/\n')
 
 def readPOSCAR(filename):
     """Read crystal structure from VASP input file.
