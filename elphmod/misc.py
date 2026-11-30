@@ -771,48 +771,59 @@ def read_dat_mat(filename):
         Direct (screened) Coulomb or hopping matrix elements, depending on the
         input file.
     """
-    with open(filename) as respack_file:
-        lines = respack_file.readlines()
+    if comm.rank == 0:
+        with open(filename) as respack_file:
+            lines = respack_file.readlines()
 
-    for line in range(3, len(lines)):
-        if not lines[line].strip():
-            num_wann = int(lines[line - 1].split()[0])
-            break
+        for line in range(3, len(lines)):
+            if not lines[line].strip():
+                num_wann = int(lines[line - 1].split()[0])
+                break
 
-    block = 1 + num_wann ** 2 + 1
-    nR = int((len(lines) - 3) / block) # number of lattice vectors R
-    R = np.empty((nR, 3), dtype=int)
-    Rcount = 0
+        block = 1 + num_wann ** 2 + 1
+        nR = int((len(lines) - 3) / block) # number of lattice vectors R
+    else:
+        num_wann = nR = None
+
+    num_wann = comm.bcast(num_wann)
+    nR = comm.bcast(nR)
 
     # allocate W or t matrix:
 
+    R = np.empty((nR, 3), dtype=int)
     data = np.empty((nR, num_wann, num_wann), dtype=complex)
 
-    for line in range(3, len(lines)):
-        # read lattice vectors R:
+    if comm.rank == 0:
+        Rcount = 0
 
-        if len(lines[line].split()) == 3:
-            R1, R2, R3 = lines[line].split()
+        for line in range(3, len(lines)):
+            # read lattice vectors R:
 
-            R[Rcount, 0] = int(R1)
-            R[Rcount, 1] = int(R2)
-            R[Rcount, 2] = int(R3)
+            if len(lines[line].split()) == 3:
+                R1, R2, R3 = lines[line].split()
 
-        # read matrix elements:
+                R[Rcount, 0] = int(R1)
+                R[Rcount, 1] = int(R2)
+                R[Rcount, 2] = int(R3)
 
-        if len(lines[line].split()) == 4:
-            n, m, real, imag = lines[line].split()
+            # read matrix elements:
 
-            n = int(n) - 1
-            m = int(m) - 1
+            if len(lines[line].split()) == 4:
+                n, m, real, imag = lines[line].split()
 
-            real = float(real)
-            imag = float(imag)
+                n = int(n) - 1
+                m = int(m) - 1
 
-            data[Rcount, n, m] = real + 1j * imag
+                real = float(real)
+                imag = float(imag)
 
-        if len(lines[line].split()) == 0:
-            Rcount += 1
+                data[Rcount, n, m] = real + 1j * imag
+
+            if len(lines[line].split()) == 0:
+                Rcount += 1
+
+    comm.Bcast(R)
+    comm.Bcast(data)
 
     return R, data
 
