@@ -1006,7 +1006,7 @@ class Model:
 
         elphmod.bravais.write_pwi(pwi, pw)
 
-    def to_flfrc(self, flfrc, nr1=None, nr2=None, nr3=None):
+    def to_flfrc(self, flfrc, nr1=None, nr2=None, nr3=None, order=None):
         """Save mass-spring model to force-constants file.
 
         Parameters
@@ -1015,6 +1015,8 @@ class Model:
             Filename.
         nr1, nr2, nr3 : int, optional
             Mesh dimensions. If not given, :attr:`nq` is assumed.
+        order : list of str, optional
+            Order of atomic species in header.
         """
         if nr1 is None:
             nr1 = self.nq[0]
@@ -1050,7 +1052,7 @@ class Model:
                 print('Consider setting the attribute Z to None to avoid this.')
 
             write_flfrc(flfrc, phid, self.M, self.a, self.r, self.atom_order,
-                self.alpha, self.eps, self.Z)
+                self.alpha, self.eps, self.Z, order)
 
 def group(n, size=3):
     """Create slice of dynamical matrix belonging to `n`-th atom."""
@@ -1315,7 +1317,7 @@ def read_flfrc(flfrc):
         amass, at, tau, atom_order, alph, epsil, zeu]
 
 def write_flfrc(flfrc, phid, amass, at, tau, atom_order,
-        alph=None, epsil=None, zeu=None):
+        alph=None, epsil=None, zeu=None, order=None):
     """Write force constants in real or reciprocal space.
 
     Parameters
@@ -1339,6 +1341,8 @@ def write_flfrc(flfrc, phid, amass, at, tau, atom_order,
         Dielectric tensor.
     zeu : ndarray
         Born effective charges.
+    order : list of str, optional
+        Order of atomic species in header.
 
     See Also
     --------
@@ -1346,8 +1350,11 @@ def write_flfrc(flfrc, phid, amass, at, tau, atom_order,
     """
     dyn = isinstance(phid, tuple)
 
+    order = [] if order is None else list(order)
+    order.extend(atom_order)
+
     atm, amass = tuple(zip(*sorted(set(zip(atom_order, amass)),
-        key=lambda X: atom_order.index(X[0]))))
+        key=lambda X: order.index(X[0]))))
 
     with open(flfrc, 'w') as data:
         if dyn:

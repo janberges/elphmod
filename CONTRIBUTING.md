@@ -19,7 +19,6 @@ publishing a new version.
 The following things should/could be done sooner or later. Items with question
 mark are not necessarily a good idea.
 
-* Remember order of atomic species in header of force-constant files.
 * Use generic (argument agnostic) function to write all QE input files.
 * Disentangle two-dimensional bands with spin degree of freedom.
 * Check if cDFPT examples work for for `nspin = 2` or `noncolin = .true.`
