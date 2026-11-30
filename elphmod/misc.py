@@ -781,7 +781,7 @@ def read_dat_mat(filename):
                 break
 
         block = 1 + num_wann ** 2 + 1
-        nR = int((len(lines) - 3) / block) # number of lattice vectors R
+        nR = (len(lines) - 3) // block # number of lattice vectors R
     else:
         num_wann = nR = None
 
