@@ -11,6 +11,8 @@ try:
     from mpi4py import MPI
 
     if MPI.COMM_WORLD.size == 1:
+        sys.modules.pop('mpi4py')
+
         raise ImportError
 
 except ImportError:
